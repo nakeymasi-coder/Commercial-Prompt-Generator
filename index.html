@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Commercial Ad + Video + Suno + Image Prompt Generator</title>
+  <style>
+    :root{
+      --bg:#0f1220;
+      --panel:#171b2e;
+      --panel-2:#1f2440;
+      --line:#31375e;
+      --text:#f3f5ff;
+      --muted:#b9bfdc;
+      --accent:#8b5cf6;
+      --accent-2:#22c55e;
+      --accent-3:#f59e0b;
+      --danger:#ef4444;
+      --shadow:0 12px 40px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:Inter, Arial, sans-serif;
+      background:linear-gradient(180deg,#0b0e19 0%, #11152a 100%);
+      color:var(--text);
+    }
+
+    .wrap{
+      max-width:1550px;
+      margin:0 auto;
+      padding:28px;
+    }
+
+    .hero{
+      background:linear-gradient(135deg, rgba(139,92,246,.22), rgba(34,197,94,.12));
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:28px;
+      box-shadow:var(--shadow);
+      margin-bottom:24px;
+    }
+
+    .hero h1{
+      margin:0 0 10px;
+      font-size:34px;
+      line-height:1.1;
+    }
+
+    .hero p{
+      margin:8px 0;
+      color:var(--muted);
+      font-size:15px;
+      max-width:1100px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:20px;
+    }
+
+    .panel{
+      background:var(--panel);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:var(--shadow);
+    }
+
+    .panel h2{
+      margin:0 0 14px;
+      font-size:22px;
+    }
+
+    .sub{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:-4px;
+      margin-bottom:18px;
+    }
+
+    .fields{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:14px;
+    }
+
+    .full{grid-column:1/-1}
+
+    label{
+      display:block;
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:8px;
+      color:#e8eaff;
+    }
+
+    input, select, textarea{
+      width:100%;
+      border:1px solid var(--line);
+      background:var(--panel-2);
+      color:var(--text);
+      border-radius:12px;
+      padding:12px 13px;
+      font-size:14px;
+      outline:none;
+    }
+
+    textarea{
+      min-height:110px;
+      resize:vertical;
+    }
+
+    .small-note{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:6px;
+      line-height:1.45;
+    }
+
+    .btn-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:18px;
+    }
+
+    button{
+      border:none;
+      border-radius:12px;
+      padding:12px 16px;
+      font-size:14px;
+      font-weight:700;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    button:hover{transform:translateY(-1px)}
+
+    .primary{background:var(--accent); color:white}
+    .secondary{background:#293056; color:white}
+    .gold{background:var(--accent-3); color:#1c1404}
+    .danger{background:var(--danger); color:white}
+
+    .output-box{
+      background:#11162b;
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      margin-bottom:16px;
+    }
+
+    .output-box h3{
+      margin:0 0 10px;
+      font-size:16px;
+    }
+
+    .output{
+      min-height:180px;
+      white-space:pre-wrap;
+      line-height:1.55;
+      color:#eef1ff;
+      font-size:14px;
+    }
+
+    .tiny-actions{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .tiny-actions button{
+      padding:9px 12px;
+      font-size:12px;
+      border-radius:10px;
+    }
+
+    .preset-grid{
+      display:grid;
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:16px;
+    }
+
+    .preset{
+      background:#21274a;
+      border:1px solid var(--line);
+      padding:12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:13px;
+      font-weight:700;
+      text-align:center;
+    }
+
+    .preset:hover{
+      background:#2a3260;
+    }
+
+    .info-list{
+      display:grid;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .info-card{
+      background:#11162b;
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:14px;
+    }
+
+    .info-card h4{
+      margin:0 0 8px;
+      font-size:14px;
+    }
+
+    .info-card p, .info-card li{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.5;
+    }
+
+    ul{
+      margin:8px 0 0 18px;
+      padding:0;
+    }
+
+    @media (max-width:1100px){
+      .grid{grid-template-columns:1fr}
+      .fields{grid-template-columns:1fr}
+      .preset-grid{grid-template-columns:1fr 1fr}
+    }
+
+    @media (max-width:640px){
+      .wrap{padding:16px}
+      .hero h1{font-size:28px}
+      .preset-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Commercial Creator Generator</h1>
+      <p><strong>What it does:</strong> Builds a commercial ad prompt, cinematic video prompt, Suno-ready song setup, and a polished commercial image prompt from one set of brand inputs.</p>
+      <p><strong>Best for:</strong> product ads, ecommerce launches, beauty campaigns, food promos, local business marketing, service offers, digital products, and branded social media content.</p>
+      <p><strong>How to use:</strong> Fill in the fields, choose a preset or randomize, then click Generate Prompts. Copy the Suno section directly into Song Title, Lyrics, Styles, and More Options in Suno.</p>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>Generator Inputs</h2>
+        <div class="sub">Build your campaign by choosing the brand voice, offer, audience, visual style, Suno music settings, and image look.</div>
+
+        <div class="preset-grid">
+          <div class="preset" onclick="applyPreset('luxury')">Luxury Brand Launch</div>
+          <div class="preset" onclick="applyPreset('fun')">Fun Social Ad</div>
+          <div class="preset" onclick="applyPreset('cinematic')">Cinematic Story Ad</div>
+          <div class="preset" onclick="applyPreset('beauty')">Beauty Product Push</div>
+          <div class="preset" onclick="applyPreset('food')">Food Promo Spot</div>
+          <div class="preset" onclick="applyPreset('startup')">Modern Startup Ad</div>
+        </div>
+
+        <div class="fields">
+          <div>
+            <label for="brandName">Brand / Business Name</label>
+            <input id="brandName" placeholder="GlowBloom" />
+          </div>
+
+          <div>
+            <label for="productName">Product / Offer Name</label>
+            <input id="productName" placeholder="Radiance Repair Serum" />
+          </div>
+
+          <div>
+            <label for="businessType">Business Type</label>
+            <select id="businessType">
+              <option value="">Select business type</option>
+              <option value="Beauty Brand">Beauty Brand</option>
+              <option value="Fashion Brand">Fashion Brand</option>
+              <option value="Food Brand">Food Brand</option>
+              <option value="Restaurant">Restaurant</option>
+              <option value="Tech Startup">Tech Startup</option>
+              <option value="Coach / Consultant">Coach / Consultant</option>
+              <option value="Fitness Brand">Fitness Brand</option>
+              <option value="Home Product">Home Product</option>
+              <option value="Local Service">Local Service</option>
+              <option value="Digital Product">Digital Product</option>
+              <option value="Luxury Brand">Luxury Brand</option>
+              <option value="Personal Brand">Personal Brand</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="audience">Target Audience</label>
+            <input id="audience" placeholder="women ages 25 to 40 who want glowing skin fast" />
+          </div>
+
+          <div>
+            <label for="goal">Main Campaign Goal</label>
+            <select id="goal">
+              <option value="">Select goal</option>
+              <option value="Brand Awareness">Brand Awareness</option>
+              <option value="Product Launch">Product Launch</option>
+              <option value="Sales Conversion">Sales Conversion</option>
+              <option value="Lead Generation">Lead Generation</option>
+              <option value="App Download">App Download</option>
+              <option value="Event Promotion">Event Promotion</option>
+              <option value="Seasonal Campaign">Seasonal Campaign</option>
+              <option value="Rebrand Reveal">Rebrand Reveal</option>
+              <option value="Social Media Growth">Social Media Growth</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cta">Call to Action</label>
+            <select id="cta">
+              <option value="">Select CTA</option>
+              <option value="Shop Now">Shop Now</option>
+              <option value="Order Today">Order Today</option>
+              <option value="Book Now">Book Now</option>
+              <option value="Try It Today">Try It Today</option>
+              <option value="Learn More">Learn More</option>
+              <option value="Sign Up Now">Sign Up Now</option>
+              <option value="Visit Us Today">Visit Us Today</option>
+              <option value="Download Now">Download Now</option>
+              <option value="Claim Your Offer">Claim Your Offer</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="tone">Commercial Tone</label>
+            <select id="tone">
+              <option value="">Select tone</option>
+              <option value="Bold and Premium">Bold and Premium</option>
+              <option value="Warm and Trustworthy">Warm and Trustworthy</option>
+              <option value="Playful and Upbeat">Playful and Upbeat</option>
+              <option value="Elegant and Aspirational">Elegant and Aspirational</option>
+              <option value="Emotional and Inspiring">Emotional and Inspiring</option>
+              <option value="Clean and Modern">Clean and Modern</option>
+              <option value="Urgent and High-Energy">Urgent and High-Energy</option>
+              <option value="Friendly and Relatable">Friendly and Relatable</option>
+              <option value="Cinematic and Dramatic">Cinematic and Dramatic</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="platform">Ad Platform</label>
+            <select id="platform">
+              <option value="">Select platform</option>
+              <option value="Instagram Reel">Instagram Reel</option>
+              <option value="TikTok Ad">TikTok Ad</option>
+              <option value="YouTube Pre-Roll">YouTube Pre-Roll</option>
+              <option value="Facebook Ad">Facebook Ad</option>
+              <option value="Website Hero Video">Website Hero Video</option>
+              <option value="TV Commercial">TV Commercial</option>
+              <option value="Spotify Audio Ad">Spotify Audio Ad</option>
+              <option value="Multi-Platform Campaign">Multi-Platform Campaign</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="duration">Video Length</label>
+            <select id="duration">
+              <option value="">Select duration</option>
+              <option value="6 seconds">6 seconds</option>
+              <option value="15 seconds">15 seconds</option>
+              <option value="30 seconds">30 seconds</option>
+              <option value="45 seconds">45 seconds</option>
+              <option value="60 seconds">60 seconds</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="visualStyle">Visual Style</label>
+            <select id="visualStyle">
+              <option value="">Select style</option>
+              <option value="Luxury Editorial">Luxury Editorial</option>
+              <option value="Bright Lifestyle">Bright Lifestyle</option>
+              <option value="Clean Studio Product Shot">Clean Studio Product Shot</option>
+              <option value="Cinematic Storytelling">Cinematic Storytelling</option>
+              <option value="UGC-Style Social Content">UGC-Style Social Content</option>
+              <option value="Minimal Modern Branding">Minimal Modern Branding</option>
+              <option value="Bold Color Pop Campaign">Bold Color Pop Campaign</option>
+              <option value="Soft Feminine Glow">Soft Feminine Glow</option>
+              <option value="Dark Moody Premium">Dark Moody Premium</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cameraStyle">Camera Style</label>
+            <select id="cameraStyle">
+              <option value="">Select camera style</option>
+              <option value="Slow cinematic close-ups">Slow cinematic close-ups</option>
+              <option value="Smooth product macro shots">Smooth product macro shots</option>
+              <option value="Fast social media cuts">Fast social media cuts</option>
+              <option value="Handheld lifestyle realism">Handheld lifestyle realism</option>
+              <option value="High-end commercial tracking shots">High-end commercial tracking shots</option>
+              <option value="Hero reveal with dramatic zoom">Hero reveal with dramatic zoom</option>
+              <option value="Wide-to-close emotional sequence">Wide-to-close emotional sequence</option>
+              <option value="Studio turntable product shots">Studio turntable product shots</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="lighting">Lighting</label>
+            <select id="lighting">
+              <option value="">Select lighting</option>
+              <option value="Bright natural daylight">Bright natural daylight</option>
+              <option value="Golden hour glow">Golden hour glow</option>
+              <option value="Soft luxury studio lighting">Soft luxury studio lighting</option>
+              <option value="High contrast cinematic lighting">High contrast cinematic lighting</option>
+              <option value="Clean commercial white lighting">Clean commercial white lighting</option>
+              <option value="Neon nightlife lighting">Neon nightlife lighting</option>
+              <option value="Warm cozy interior lighting">Warm cozy interior lighting</option>
+              <option value="Glossy beauty campaign lighting">Glossy beauty campaign lighting</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="musicStyle">Styles</label>
+            <select id="musicStyle">
+              <option value="">Select style</option>
+              <option value="Catchy pop commercial">Catchy pop commercial</option>
+              <option value="Luxury smooth soul">Luxury smooth soul</option>
+              <option value="Upbeat dance-pop">Upbeat dance-pop</option>
+              <option value="Happy ukulele brand tune">Happy ukulele brand tune</option>
+              <option value="Retro funky jingle">Retro funky jingle</option>
+              <option value="Modern electro brand anthem">Modern electro brand anthem</option>
+              <option value="Emotional cinematic pop">Emotional cinematic pop</option>
+              <option value="Feel-good acoustic ad track">Feel-good acoustic ad track</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="voiceStyle">Voice / Vocal Style</label>
+            <select id="voiceStyle">
+              <option value="">Select voice style</option>
+              <option value="Confident female lead vocal">Confident female lead vocal</option>
+              <option value="Smooth male lead vocal">Smooth male lead vocal</option>
+              <option value="Bright mixed group vocals">Bright mixed group vocals</option>
+              <option value="Youthful playful vocal">Youthful playful vocal</option>
+              <option value="Soulful rich vocal tone">Soulful rich vocal tone</option>
+              <option value="Chant-style catchy hook">Chant-style catchy hook</option>
+              <option value="Spoken-sung ad vocal">Spoken-sung ad vocal</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="vocalGender">Vocal Gender</label>
+            <select id="vocalGender">
+              <option value="">Select vocal gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="emotion">Emotional Hook</label>
+            <select id="emotion">
+              <option value="">Select emotion</option>
+              <option value="Confidence">Confidence</option>
+              <option value="Joy">Joy</option>
+              <option value="Trust">Trust</option>
+              <option value="Excitement">Excitement</option>
+              <option value="Comfort">Comfort</option>
+              <option value="Desire">Desire</option>
+              <option value="Hope">Hope</option>
+              <option value="Empowerment">Empowerment</option>
+              <option value="Curiosity">Curiosity</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="weirdness">Weirdness</label>
+            <select id="weirdness">
+              <option value="">Select weirdness</option>
+              <option value="0%">0%</option>
+              <option value="10%">10%</option>
+              <option value="20%">20%</option>
+              <option value="30%">30%</option>
+              <option value="40%">40%</option>
+              <option value="50%">50%</option>
+              <option value="60%">60%</option>
+              <option value="70%">70%</option>
+              <option value="80%">80%</option>
+              <option value="90%">90%</option>
+              <option value="100%">100%</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="styleInfluence">Style Influence</label>
+            <select id="styleInfluence">
+              <option value="">Select style influence</option>
+              <option value="0%">0%</option>
+              <option value="10%">10%</option>
+              <option value="20%">20%</option>
+              <option value="30%">30%</option>
+              <option value="40%">40%</option>
+              <option value="50%">50%</option>
+              <option value="60%">60%</option>
+              <option value="70%">70%</option>
+              <option value="80%">80%</option>
+              <option value="90%">90%</option>
+              <option value="100%">100%</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label for="excludeStyles">Exclude Styles</label>
+            <input id="excludeStyles" placeholder="heavy metal, screamo, harsh industrial" />
+          </div>
+
+          <div>
+            <label for="aspectRatio">Image Aspect Ratio</label>
+            <select id="aspectRatio">
+              <option value="">Select aspect ratio</option>
+              <option value="1:1 square">1:1 square</option>
+              <option value="4:5 portrait">4:5 portrait</option>
+              <option value="9:16 vertical">9:16 vertical</option>
+              <option value="16:9 widescreen">16:9 widescreen</option>
+              <option value="3:2 editorial">3:2 editorial</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="composition">Image Composition</label>
+            <select id="composition">
+              <option value="">Select composition</option>
+              <option value="hero product centered">hero product centered</option>
+              <option value="close-up beauty crop">close-up beauty crop</option>
+              <option value="lifestyle scene with subject">lifestyle scene with subject</option>
+              <option value="product in hand">product in hand</option>
+              <option value="flat lay commercial layout">flat lay commercial layout</option>
+              <option value="dramatic angled hero shot">dramatic angled hero shot</option>
+              <option value="clean catalog composition">clean catalog composition</option>
+              <option value="editorial brand campaign frame">editorial brand campaign frame</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="backgroundStyle">Background Style</label>
+            <select id="backgroundStyle">
+              <option value="">Select background style</option>
+              <option value="clean seamless studio backdrop">clean seamless studio backdrop</option>
+              <option value="luxury marble and glass set">luxury marble and glass set</option>
+              <option value="soft glowing gradient background">soft glowing gradient background</option>
+              <option value="bright lifestyle environment">bright lifestyle environment</option>
+              <option value="modern branded color-block set">modern branded color-block set</option>
+              <option value="dark moody premium backdrop">dark moody premium backdrop</option>
+              <option value="kitchen or dining environment">kitchen or dining environment</option>
+              <option value="minimal tech workspace">minimal tech workspace</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="imageStyle">Image Finish</label>
+            <select id="imageStyle">
+              <option value="">Select image finish</option>
+              <option value="ultra-realistic commercial photography">ultra-realistic commercial photography</option>
+              <option value="luxury ad photography">luxury ad photography</option>
+              <option value="cinematic brand photography">cinematic brand photography</option>
+              <option value="editorial campaign photography">editorial campaign photography</option>
+              <option value="clean ecommerce product photography">clean ecommerce product photography</option>
+              <option value="high-end beauty photography">high-end beauty photography</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="usp">Unique Selling Point</label>
+            <input id="usp" placeholder="clinically backed glow results in 7 days" />
+          </div>
+
+          <div class="full">
+            <label for="features">Key Features / Benefits</label>
+            <textarea id="features" placeholder="hydrating, brightening, lightweight, non-greasy, dermatologist tested"></textarea>
+          </div>
+
+          <div class="full">
+            <label for="sceneIdeas">Scene Details / Visual Moments</label>
+            <textarea id="sceneIdeas" placeholder="close-up serum drop, model applying product, glowing skin reveal, premium hero shot"></textarea>
+          </div>
+
+          <div class="full">
+            <label for="brandVibe">Brand Vibe Words</label>
+            <input id="brandVibe" placeholder="premium, polished, feminine, radiant, modern" />
+          </div>
+
+          <div class="full">
+            <label for="basePrompt">Base Prompt Structure</label>
+            <textarea id="basePrompt"></textarea>
+            <div class="small-note">This fillable structure powers all 4 outputs: ad concept, video prompt, Suno-ready setup, and image prompt.</div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="primary" onclick="generatePrompts()">Generate Prompts</button>
+          <button class="gold" onclick="randomizeFields()">Randomize</button>
+          <button class="secondary" onclick="applyBaseTemplate()">Refresh Base Prompt</button>
+          <button class="danger" onclick="clearAllFields()">Clear All</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Generated Outputs</h2>
+        <div class="sub">Copy each prompt into your preferred AI writing, video, image, or Suno workflow.</div>
+
+        <div class="output-box">
+          <h3>1) Commercial Ad Prompt</h3>
+          <div class="output" id="adOutput"></div>
+          <div class="tiny-actions">
+            <button class="secondary" onclick="copyOutput('adOutput')">Copy Ad Prompt</button>
+          </div>
+        </div>
+
+        <div class="output-box">
+          <h3>2) Commercial Video Prompt</h3>
+          <div class="output" id="videoOutput"></div>
+          <div class="tiny-actions">
+            <button class="secondary" onclick="copyOutput('videoOutput')">Copy Video Prompt</button>
+          </div>
+        </div>
+
+        <div class="output-box">
+          <h3>3) Suno-Ready Output</h3>
+          <div class="output" id="jingleOutput"></div>
+          <div class="tiny-actions">
+            <button class="secondary" onclick="copyOutput('jingleOutput')">Copy Suno Output</button>
+          </div>
+        </div>
+
+        <div class="output-box">
+          <h3>4) Commercial Image Prompt</h3>
+          <div class="output" id="imageOutput"></div>
+          <div class="tiny-actions">
+            <button class="secondary" onclick="copyOutput('imageOutput')">Copy Image Prompt</button>
+          </div>
+        </div>
+
+        <div class="info-list">
+          <div class="info-card">
+            <h4>Suno format included</h4>
+            <ul>
+              <li>Song Title</li>
+              <li>Lyrics</li>
+              <li>Styles</li>
+              <li>Exclude Styles</li>
+              <li>Vocal Gender</li>
+              <li>Weirdness</li>
+              <li>Style Influence</li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <h4>What you can create with this</h4>
+            <ul>
+              <li>commercial ad concepts</li>
+              <li>video ad direction</li>
+              <li>Suno ad songs</li>
+              <li>brand jingles</li>
+              <li>commercial image prompts</li>
+              <li>launch campaign creative packs</li>
+            </ul>
+          </div>
+
+          <div class="info-card">
+            <h4>Beginner Tip</h4>
+            <p>For the strongest Suno results, keep your tone clear, your brand benefit specific, and your lyric lines simple enough to sing naturally.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const presets = {
+      luxury: {
+        brandName: "Veloura",
+        productName: "Midnight Silk Elixir",
+        businessType: "Luxury Brand",
+        audience: "style-conscious women who love premium beauty experiences",
+        goal: "Product Launch",
+        cta: "Shop Now",
+        tone: "Bold and Premium",
+        platform: "Multi-Platform Campaign",
+        duration: "30 seconds",
+        visualStyle: "Luxury Editorial",
+        cameraStyle: "High-end commercial tracking shots",
+        lighting: "Soft luxury studio lighting",
+        musicStyle: "Luxury smooth soul",
+        voiceStyle: "Smooth male lead vocal",
+        vocalGender: "Female",
+        emotion: "Desire",
+        weirdness: "50%",
+        styleInfluence: "50%",
+        excludeStyles: "heavy metal, screamo, harsh industrial",
+        aspectRatio: "4:5 portrait",
+        composition: "editorial brand campaign frame",
+        backgroundStyle: "luxury marble and glass set",
+        imageStyle: "luxury ad photography",
+        usp: "an indulgent formula that makes skin look instantly luminous and refined",
+        features: "velvety finish, rich hydration, elegant packaging, visible glow, prestige skincare feel",
+        sceneIdeas: "glossy black bottle reveal, silk fabric motion, reflective gold accents, radiant skin close-up, dramatic product pedestal shot",
+        brandVibe: "opulent, elegant, polished, seductive, high-end"
+      },
+      fun: {
+        brandName: "SnackRush",
+        productName: "Crunch Pop Bites",
+        businessType: "Food Brand",
+        audience: "busy snack lovers who want fun flavor and quick energy",
+        goal: "Sales Conversion",
+        cta: "Try It Today",
+        tone: "Playful and Upbeat",
+        platform: "TikTok Ad",
+        duration: "15 seconds",
+        visualStyle: "Bold Color Pop Campaign",
+        cameraStyle: "Fast social media cuts",
+        lighting: "Bright natural daylight",
+        musicStyle: "Catchy pop commercial",
+        voiceStyle: "Bright mixed group vocals",
+        vocalGender: "Male",
+        emotion: "Joy",
+        weirdness: "50%",
+        styleInfluence: "50%",
+        excludeStyles: "opera, harsh noise, dark drone",
+        aspectRatio: "9:16 vertical",
+        composition: "dramatic angled hero shot",
+        backgroundStyle: "modern branded color-block set",
+        imageStyle: "ultra-realistic commercial photography",
+        usp: "big crunchy flavor in a perfectly shareable bite-size snack",
+        features: "crispy texture, bold seasoning, snackable size, colorful packaging, fun energy",
+        sceneIdeas: "friends laughing, snack toss transition, close-up crunch shot, bright packaging burst, fast flavor text overlays",
+        brandVibe: "colorful, energetic, youthful, fun, bold"
+      },
+      cinematic: {
+        brandName: "NorthVale",
+        productName: "Adventure Trail Boots",
+        businessType: "Fashion Brand",
+        audience: "outdoor-minded creators and modern explorers",
+        goal: "Brand Awareness",
+        cta: "Learn More",
+        tone: "Cinematic and Dramatic",
+        platform: "YouTube Pre-Roll",
+        duration: "45 seconds",
+        visualStyle: "Cinematic Storytelling",
+        cameraStyle: "Wide-to-close emotional sequence",
+        lighting: "Golden hour glow",
+        musicStyle: "Emotional cinematic pop",
+        voiceStyle: "Confident female lead vocal",
+        vocalGender: "Female",
+        emotion: "Hope",
+        weirdness: "40%",
+        styleInfluence: "60%",
+        excludeStyles: "death metal, screamo, chaotic glitch",
+        aspectRatio: "16:9 widescreen",
+        composition: "lifestyle scene with subject",
+        backgroundStyle: "bright lifestyle environment",
+        imageStyle: "cinematic brand photography",
+        usp: "all-day comfort and rugged performance without sacrificing style",
+        features: "durable sole, weather-ready finish, modern design, all-terrain grip, premium materials",
+        sceneIdeas: "mountain overlook, boots hitting dirt path, sunrise horizon, lace-up close-up, slow-motion walking sequence",
+        brandVibe: "adventurous, grounded, cinematic, inspiring, strong"
+      },
+      beauty: {
+        brandName: "GlowBloom",
+        productName: "Radiance Repair Serum",
+        businessType: "Beauty Brand",
+        audience: "women ages 25 to 40 who want brighter smoother skin with a luxury feel",
+        goal: "Sales Conversion",
+        cta: "Shop Now",
+        tone: "Elegant and Aspirational",
+        platform: "Instagram Reel",
+        duration: "15 seconds",
+        visualStyle: "Soft Feminine Glow",
+        cameraStyle: "Smooth product macro shots",
+        lighting: "Glossy beauty campaign lighting",
+        musicStyle: "Feel-good acoustic ad track",
+        voiceStyle: "Confident female lead vocal",
+        vocalGender: "Female",
+        emotion: "Confidence",
+        weirdness: "50%",
+        styleInfluence: "50%",
+        excludeStyles: "heavy metal, dark trap, harsh industrial",
+        aspectRatio: "4:5 portrait",
+        composition: "close-up beauty crop",
+        backgroundStyle: "soft glowing gradient background",
+        imageStyle: "high-end beauty photography",
+        usp: "clinically backed glow results in just 7 days",
+        features: "brightening, hydrating, lightweight texture, soft glow finish, dermatologist tested",
+        sceneIdeas: "serum drop macro shot, glass skin close-up, product on reflective vanity, gentle application moment, glowing final skin reveal",
+        brandVibe: "radiant, feminine, premium, fresh, polished"
+      },
+      food: {
+        brandName: "Golden Crave",
+        productName: "Honey Heat Chicken Sandwich",
+        businessType: "Restaurant",
+        audience: "hungry food lovers looking for bold crave-worthy comfort meals",
+        goal: "Sales Conversion",
+        cta: "Order Today",
+        tone: "Urgent and High-Energy",
+        platform: "Facebook Ad",
+        duration: "15 seconds",
+        visualStyle: "Bright Lifestyle",
+        cameraStyle: "Hero reveal with dramatic zoom",
+        lighting: "Warm cozy interior lighting",
+        musicStyle: "Retro funky jingle",
+        voiceStyle: "Spoken-sung ad vocal",
+        vocalGender: "Male",
+        emotion: "Excitement",
+        weirdness: "50%",
+        styleInfluence: "50%",
+        excludeStyles: "sad ballad, horror ambience, harsh noise",
+        aspectRatio: "4:5 portrait",
+        composition: "hero product centered",
+        backgroundStyle: "kitchen or dining environment",
+        imageStyle: "ultra-realistic commercial photography",
+        usp: "sweet heat flavor with juicy crispy texture in every bite",
+        features: "crispy chicken, spicy honey glaze, toasted bun, melty texture, irresistible food styling",
+        sceneIdeas: "sauce drizzle close-up, sandwich cross-section reveal, steam rising, first bite reaction, branded meal table shot",
+        brandVibe: "craveable, bold, tasty, exciting, satisfying"
+      },
+      startup: {
+        brandName: "TaskNova",
+        productName: "AI Productivity Dashboard",
+        businessType: "Tech Startup",
+        audience: "busy founders, freelancers, and teams who want faster smarter workdays",
+        goal: "Lead Generation",
+        cta: "Sign Up Now",
+        tone: "Clean and Modern",
+        platform: "Website Hero Video",
+        duration: "30 seconds",
+        visualStyle: "Minimal Modern Branding",
+        cameraStyle: "Slow cinematic close-ups",
+        lighting: "Clean commercial white lighting",
+        musicStyle: "Modern electro brand anthem",
+        voiceStyle: "Smooth male lead vocal",
+        vocalGender: "Male",
+        emotion: "Empowerment",
+        weirdness: "40%",
+        styleInfluence: "60%",
+        excludeStyles: "opera, death metal, lo-fi static",
+        aspectRatio: "16:9 widescreen",
+        composition: "clean catalog composition",
+        backgroundStyle: "minimal tech workspace",
+        imageStyle: "clean ecommerce product photography",
+        usp: "one smart dashboard that organizes tasks, automations, and team focus in minutes",
+        features: "clean interface, AI organization, simple workflows, real-time updates, productivity clarity",
+        sceneIdeas: "dashboard UI reveal, laptop workflow moment, clean desk setup, team collaboration screen, simple motion graphics transitions",
+        brandVibe: "smart, modern, efficient, sleek, innovative"
+      }
+    };
+
+    function $(id) {
+      return document.getElementById(id);
+    }
+
+    function setFieldValue(id, value) {
+      const el = $(id);
+      if (!el) return;
+      const safeValue = value ?? "";
+
+      if (el.tagName === "SELECT") {
+        const options = Array.from(el.options);
+        const exactMatch = options.find(
+          opt => opt.value === safeValue || opt.text.trim() === String(safeValue).trim()
+        );
+        if (exactMatch) {
+          el.value = exactMatch.value;
+        } else {
+          el.selectedIndex = 0;
+        }
+      } else {
+        el.value = safeValue;
+      }
+    }
+
+    function getValue(id, fallback = "") {
+      const el = $(id);
+      if (!el) return fallback;
+      const value = (el.value || "").trim();
+      return value || fallback;
+    }
+
+    function applyBaseTemplate() {
+      $("basePrompt").value =
+`Create a high-converting commercial campaign for [Brand Name] promoting [Product / Offer Name]. The business type is [Business Type]. The target audience is [Target Audience]. The campaign goal is [Main Goal]. Use a [Tone] tone with a [Visual Style] look, [Lighting] lighting, and [Camera Style] camera movement. Highlight these key features and benefits: [Features]. Emphasize this unique selling point: [USP]. Include these visual moments: [Scene Ideas]. End with a strong [CTA] call to action. Make the campaign feel [Brand Vibe Words] and emotionally centered on [Emotional Hook].`;
+    }
+
+    function fillTemplate(str) {
+      return str
+        .replace(/\[Brand Name\]/g, getValue("brandName", "the brand"))
+        .replace(/\[Product \/ Offer Name\]/g, getValue("productName", "the featured offer"))
+        .replace(/\[Business Type\]/g, getValue("businessType", "business"))
+        .replace(/\[Target Audience\]/g, getValue("audience", "the ideal customer"))
+        .replace(/\[Main Goal\]/g, getValue("goal", "brand growth"))
+        .replace(/\[Tone\]/g, getValue("tone", "professional"))
+        .replace(/\[Visual Style\]/g, getValue("visualStyle", "modern branded"))
+        .replace(/\[Lighting\]/g, getValue("lighting", "clean commercial"))
+        .replace(/\[Camera Style\]/g, getValue("cameraStyle", "smooth cinematic"))
+        .replace(/\[Features\]/g, getValue("features", "clear benefits and standout features"))
+        .replace(/\[USP\]/g, getValue("usp", "a strong unique selling point"))
+        .replace(/\[Scene Ideas\]/g, getValue("sceneIdeas", "strong visual storytelling moments"))
+        .replace(/\[CTA\]/g, getValue("cta", "Learn More"))
+        .replace(/\[Brand Vibe Words\]/g, getValue("brandVibe", "memorable, polished, and persuasive"))
+        .replace(/\[Emotional Hook\]/g, getValue("emotion", "connection"));
+    }
+
+    function applyPreset(name) {
+      const preset = presets[name];
+      if (!preset) return;
+
+      Object.keys(preset).forEach(key => {
+        setFieldValue(key, preset[key]);
+      });
+
+      applyBaseTemplate();
+      generatePrompts();
+    }
+
+    function makeSlugTitle(brandName, productName) {
+      return `${brandName} - ${productName}`;
+    }
+
+    function generatePrompts() {
+      const brandName = getValue("brandName", "Your Brand");
+      const productName = getValue("productName", "Your Product");
+      const businessType = getValue("businessType", "business");
+      const audience = getValue("audience", "your ideal audience");
+      const goal = getValue("goal", "brand awareness");
+      const cta = getValue("cta", "Learn More");
+      const tone = getValue("tone", "clean and persuasive");
+      const platform = getValue("platform", "multi-platform commercial");
+      const duration = getValue("duration", "30 seconds");
+      const visualStyle = getValue("visualStyle", "modern branded visuals");
+      const cameraStyle = getValue("cameraStyle", "smooth cinematic camera movement");
+      const lighting = getValue("lighting", "clean commercial lighting");
+      const musicStyle = getValue("musicStyle", "catchy commercial pop");
+      const voiceStyle = getValue("voiceStyle", "confident lead vocal");
+      const vocalGender = getValue("vocalGender", "Female");
+      const weirdness = getValue("weirdness", "50%");
+      const styleInfluence = getValue("styleInfluence", "50%");
+      const excludeStyles = getValue("excludeStyles", "heavy metal, screamo, harsh industrial");
+      const emotion = getValue("emotion", "connection");
+      const usp = getValue("usp", "a compelling unique selling point");
+      const features = getValue("features", "clear features and benefits");
+      const sceneIdeas = getValue("sceneIdeas", "strong commercial visual moments");
+      const brandVibe = getValue("brandVibe", "memorable, polished, persuasive");
+      const aspectRatio = getValue("aspectRatio", "4:5 portrait");
+      const composition = getValue("composition", "hero product centered");
+      const backgroundStyle = getValue("backgroundStyle", "clean seamless studio backdrop");
+      const imageStyle = getValue("imageStyle", "ultra-realistic commercial photography");
+      const basePrompt = fillTemplate(getValue("basePrompt"));
+      const songTitle = makeSlugTitle(brandName, productName);
+
+      const adPrompt =
+`Write a polished commercial advertising concept for ${brandName} promoting ${productName}. This is for a ${businessType} campaign aimed at ${audience}. The main goal is ${goal}. Use a ${tone} tone and make the messaging feel ${brandVibe}. Highlight these key features and benefits: ${features}. The unique selling point is ${usp}. Build the commercial around the emotional hook of ${emotion}. Include a strong call to action: ${cta}. The ad should feel suited for ${platform}, be easy to turn into a script, and include a clear headline idea, hook, message direction, and closing CTA.
+
+Base campaign direction:
+${basePrompt}`;
+
+      const videoPrompt =
+`Create a ${duration} ${platform} commercial video prompt for ${brandName} featuring ${productName}. The video should target ${audience} and focus on ${goal}. Use a ${tone} tone with a ${visualStyle} visual direction, ${lighting} lighting, and ${cameraStyle}. Include visually rich commercial moments such as: ${sceneIdeas}. Showcase these benefits clearly: ${features}. Center the story around this unique selling point: ${usp}. Make the sequence emotionally driven by ${emotion}. End with on-screen branding and a strong ${cta} message.
+
+Structure the video with:
+- opening hook
+- product or offer reveal
+- benefit-driven visual sequence
+- emotional brand moment
+- final hero shot
+- strong CTA end frame
+
+Make the footage feel premium, cinematic, ad-ready, and commercially persuasive.`;
+
+      const jinglePrompt =
+`Song Title:
+${songTitle}
+
+Lyrics:
+[Verse]
+Meet ${productName}, made for ${audience},
+bringing ${emotion.toLowerCase()} to every moment.
+Built with ${features},
+and powered by ${usp}.
+
+[Hook]
+${brandName}, ${brandName},
+feel the change right away.
+${productName}, ${productName},
+make today your better day.
+
+[Chorus]
+Choose ${brandName}, trust ${productName},
+made to shine and made to deliver.
+For ${audience},
+this is your moment to ${cta.toLowerCase()}.
+${brandName} brings ${emotion.toLowerCase()},
+and the results speak for themselves.
+
+[CTA]
+${cta}, ${cta},
+choose ${brandName} today.
+
+Styles:
+${musicStyle}, commercial jingle, catchy ad song, polished, memorable, ${tone.toLowerCase()}, ${brandVibe}, ${voiceStyle.toLowerCase()}
+
+Exclude Styles:
+${excludeStyles}
+
+Vocal Gender:
+${vocalGender}
+
+Weirdness:
+${weirdness}
+
+Style Influence:
+${styleInfluence}`;
+
+      const imagePrompt =
+`Create a high-end commercial advertising image for ${brandName} featuring ${productName}. The brand type is ${businessType}. The image should appeal to ${audience} and support a ${goal} campaign. Use a ${tone} mood with a ${visualStyle} visual direction. Show ${composition}, with ${lighting}, a ${backgroundStyle} background, and a ${imageStyle} finish. Include visual storytelling inspired by: ${sceneIdeas}. Highlight these key benefits visually: ${features}. Emphasize this unique selling point: ${usp}. Make the image feel ${brandVibe} and emotionally connected to ${emotion}. Composition should feel polished, premium, commercially persuasive, ad-ready, sharp, detailed, branded, and professional. Preferred aspect ratio: ${aspectRatio}. No distracting clutter, no weak composition, no low-quality styling.`;
+
+      $("adOutput").textContent = adPrompt;
+      $("videoOutput").textContent = videoPrompt;
+      $("jingleOutput").textContent = jinglePrompt;
+      $("imageOutput").textContent = imagePrompt;
+    }
+
+    function copyOutput(id) {
+      const text = document.getElementById(id)?.textContent?.trim();
+      if (!text) {
+        alert("Generate the prompt first.");
+        return;
+      }
+
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.style.position = "fixed";
+      temp.style.left = "-9999px";
+      temp.style.top = "-9999px";
+      document.body.appendChild(temp);
+      temp.select();
+      temp.setSelectionRange(0, temp.value.length);
+
+      try {
+        document.execCommand("copy");
+        alert("Copied to clipboard.");
+      } catch (e) {
+        alert("Copy failed. Please copy manually.");
+      }
+
+      document.body.removeChild(temp);
+    }
+
+    function clearAllFields() {
+      [
+        "brandName","productName","businessType","audience","goal","cta","tone","platform","duration",
+        "visualStyle","cameraStyle","lighting","musicStyle","voiceStyle","vocalGender","emotion","weirdness",
+        "styleInfluence","excludeStyles","aspectRatio","composition","backgroundStyle","imageStyle","usp",
+        "features","sceneIdeas","brandVibe"
+      ].forEach(id => setFieldValue(id, ""));
+
+      applyBaseTemplate();
+      $("adOutput").textContent = "";
+      $("videoOutput").textContent = "";
+      $("jingleOutput").textContent = "";
+      $("imageOutput").textContent = "";
+    }
+
+    function randomChoice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function randomizeFields() {
+      const randomData = {
+        businessType: ["Beauty Brand","Fashion Brand","Food Brand","Restaurant","Tech Startup","Coach / Consultant","Fitness Brand","Digital Product","Luxury Brand","Personal Brand"],
+        goal: ["Brand Awareness","Product Launch","Sales Conversion","Lead Generation","Event Promotion","Social Media Growth"],
+        cta: ["Shop Now","Order Today","Book Now","Try It Today","Learn More","Sign Up Now","Visit Us Today","Claim Your Offer"],
+        tone: ["Bold and Premium","Warm and Trustworthy","Playful and Upbeat","Elegant and Aspirational","Emotional and Inspiring","Clean and Modern","Urgent and High-Energy","Friendly and Relatable","Cinematic and Dramatic"],
+        platform: ["Instagram Reel","TikTok Ad","YouTube Pre-Roll","Facebook Ad","Website Hero Video","TV Commercial","Multi-Platform Campaign"],
+        duration: ["6 seconds","15 seconds","30 seconds","45 seconds","60 seconds"],
+        visualStyle: ["Luxury Editorial","Bright Lifestyle","Clean Studio Product Shot","Cinematic Storytelling","UGC-Style Social Content","Minimal Modern Branding","Bold Color Pop Campaign","Soft Feminine Glow","Dark Moody Premium"],
+        cameraStyle: ["Slow cinematic close-ups","Smooth product macro shots","Fast social media cuts","Handheld lifestyle realism","High-end commercial tracking shots","Hero reveal with dramatic zoom","Wide-to-close emotional sequence","Studio turntable product shots"],
+        lighting: ["Bright natural daylight","Golden hour glow","Soft luxury studio lighting","High contrast cinematic lighting","Clean commercial white lighting","Neon nightlife lighting","Warm cozy interior lighting","Glossy beauty campaign lighting"],
+        musicStyle: ["Catchy pop commercial","Luxury smooth soul","Upbeat dance-pop","Happy ukulele brand tune","Retro funky jingle","Modern electro brand anthem","Emotional cinematic pop","Feel-good acoustic ad track"],
+        voiceStyle: ["Confident female lead vocal","Smooth male lead vocal","Bright mixed group vocals","Youthful playful vocal","Soulful rich vocal tone","Chant-style catchy hook","Spoken-sung ad vocal"],
+        vocalGender: ["Male","Female"],
+        emotion: ["Confidence","Joy","Trust","Excitement","Comfort","Desire","Hope","Empowerment","Curiosity"],
+        weirdness: ["0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"],
+        styleInfluence: ["0%","10%","20%","30%","40%","50%","60%","70%","80%","90%","100%"],
+        aspectRatio: ["1:1 square","4:5 portrait","9:16 vertical","16:9 widescreen","3:2 editorial"],
+        composition: ["hero product centered","close-up beauty crop","lifestyle scene with subject","product in hand","flat lay commercial layout","dramatic angled hero shot","clean catalog composition","editorial brand campaign frame"],
+        backgroundStyle: ["clean seamless studio backdrop","luxury marble and glass set","soft glowing gradient background","bright lifestyle environment","modern branded color-block set","dark moody premium backdrop","kitchen or dining environment","minimal tech workspace"],
+        imageStyle: ["ultra-realistic commercial photography","luxury ad photography","cinematic brand photography","editorial campaign photography","clean ecommerce product photography","high-end beauty photography"]
+      };
+
+      setFieldValue("brandName", randomChoice(["NovaGlow","CraveHouse","Elevare","BloomTheory","PulseLab","LuxeNest","FreshMint","VantaWave"]));
+      setFieldValue("productName", randomChoice(["Signature Serum","Spark Energy Drink","Smart Planner App","Velvet Lip Oil","Performance Sneakers","Flavor Burst Bowl","Glow Body Butter","Focus Flow System"]));
+      setFieldValue("businessType", randomChoice(randomData.businessType));
+      setFieldValue("audience", randomChoice([
+        "busy professionals who want fast premium results",
+        "modern women who love polished lifestyle brands",
+        "young adults who love trendy social-first products",
+        "families looking for trustworthy everyday solutions",
+        "creatives who want stylish and practical products",
+        "health-conscious buyers who value quality and ease"
+      ]));
+      setFieldValue("goal", randomChoice(randomData.goal));
+      setFieldValue("cta", randomChoice(randomData.cta));
+      setFieldValue("tone", randomChoice(randomData.tone));
+      setFieldValue("platform", randomChoice(randomData.platform));
+      setFieldValue("duration", randomChoice(randomData.duration));
+      setFieldValue("visualStyle", randomChoice(randomData.visualStyle));
+      setFieldValue("cameraStyle", randomChoice(randomData.cameraStyle));
+      setFieldValue("lighting", randomChoice(randomData.lighting));
+      setFieldValue("musicStyle", randomChoice(randomData.musicStyle));
+      setFieldValue("voiceStyle", randomChoice(randomData.voiceStyle));
+      setFieldValue("vocalGender", randomChoice(randomData.vocalGender));
+      setFieldValue("emotion", randomChoice(randomData.emotion));
+      setFieldValue("weirdness", randomChoice(randomData.weirdness));
+      setFieldValue("styleInfluence", randomChoice(randomData.styleInfluence));
+      setFieldValue("excludeStyles", randomChoice([
+        "heavy metal, screamo, harsh industrial",
+        "opera, harsh noise, chaotic glitch",
+        "aggressive punk, death metal, distorted shouting",
+        "lo-fi static, dark ambient, horror sound design"
+      ]));
+      setFieldValue("aspectRatio", randomChoice(randomData.aspectRatio));
+      setFieldValue("composition", randomChoice(randomData.composition));
+      setFieldValue("backgroundStyle", randomChoice(randomData.backgroundStyle));
+      setFieldValue("imageStyle", randomChoice(randomData.imageStyle));
+      setFieldValue("usp", randomChoice([
+        "premium results without the premium hassle",
+        "faster performance with a sleek modern feel",
+        "a delicious experience that keeps customers coming back",
+        "smart convenience with standout style",
+        "visible feel-good results from the very first use"
+      ]));
+      setFieldValue("features", randomChoice([
+        "lightweight, premium finish, easy to use, customer favorite, beautifully designed",
+        "high performance, sleek design, reliable results, modern appeal, simple setup",
+        "bold flavor, craveable texture, eye-catching packaging, quick satisfaction, shareable appeal",
+        "hydrating, smoothing, glow-enhancing, clean formula, polished presentation"
+      ]));
+      setFieldValue("sceneIdeas", randomChoice([
+        "hero product reveal, close-up texture shot, customer smile, premium packaging moment, final CTA frame",
+        "lifestyle use sequence, fast transition cuts, feature callouts, brand colors in motion, confident end screen",
+        "studio showcase, glossy reflections, product macro details, emotional user moment, polished hero ending",
+        "real-world use case, wide establishing shot, detail close-ups, powerful final reveal, branded CTA slide"
+      ]));
+      setFieldValue("brandVibe", randomChoice([
+        "premium, modern, polished, memorable, aspirational",
+        "fun, bold, energetic, social, colorful",
+        "clean, sleek, smart, innovative, trustworthy",
+        "warm, elegant, inviting, uplifting, refined"
+      ]));
+
+      applyBaseTemplate();
+      generatePrompts();
+    }
+
+    applyBaseTemplate();
+  </script>
+</body>
+</html>
